@@ -1,5 +1,18 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Branch convention
+
+Branch off `main` as `feature/<lane>-<thing>` and open a PR back into `main`. Don't push to `main` directly.
+
+| Lane | Owner | Folder | Example |
+| --- | --- | --- | --- |
+| `auth` | David | `src/app/login`, `src/app/signup`, `src/lib`, `src/context` | `feature/auth-signup-form` |
+| `log` | Cody | `src/app/patient/log` | `feature/log-symptom-form` |
+| `history` | Wallace | `src/app/patient/history` | `feature/history-timeline` |
+| `dashboard` | Vincent | `src/app/clinician/dashboard` | `feature/dashboard-patient-list` |
+
+Keep `<thing>` short and kebab-case. Fixes use `fix/<lane>-<thing>`. Stay inside your folder; if you need to touch shared files (`layout.js`, `lib/`, `context/`), mention it in the PR.
+
 ## Getting Started
 
 First, run the development server:
