@@ -1,11 +1,8 @@
-// src/lib/getClinicianEntries.js
+//Owner: Jon
 // Single entry point every component calls to get dashboard data.
-// Today: reads MOCK_ENTRIES and normalizes timestamps.
-// Later: rewrite the body to query Firestore's `symptomLogs` collection instead —
-// callers never need to change, since the shape of what's returned stays the same.
 
-// src/lib/getClinicianEntries.js
-import { MOCK_ENTRIES } from "@/app/clinician/dashboard/mockData";
+import { db } from "./firebase";
+import { collection, getDocs } from "firebase/firestore";
 
 // Converts createdAt into a plain JS Date whether it arrives as today's
 // ISO string or (once Firestore is wired) a Timestamp object with .toDate().
@@ -19,5 +16,13 @@ function normalizeEntry(entry) {
 }
 
 export async function getClinicianEntries() {
-  return MOCK_ENTRIES.map(normalizeEntry);
+  const snapshot = await getDocs(collection(db, "symptomLogs"));
+
+  return snapshot.docs.map((docSnapshot) => {
+    const entry = docSnapshot.data();
+    return normalizeEntry({
+      ...entry,
+      id: docSnapshot.id,
+    });
+  });
 }
