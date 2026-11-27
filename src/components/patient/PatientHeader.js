@@ -15,7 +15,7 @@ export default function PatientHeader() {
       <div className="flex items-center justify-between p-8">
         <h1 className="text-2xl font-bold">
           <img
-            src="/CareLoopLogo.png"
+            src="/images/CareLoopLogo.png"
             alt="CareLoop Logo"
             className="inline-block h-10 w-12 mr-4 mb-0.5"
           />
