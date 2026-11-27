@@ -39,13 +39,6 @@ export default function PatientHeader() {
         >
           My History
         </Link>
-        <Link
-          href="/patient/profile"
-          onClick={() => setStyleBy("profile")}
-          className={getLinkClass("profile")}
-        >
-          Profile
-        </Link>
       </div>
     </header>
   );
