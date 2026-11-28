@@ -1,8 +1,8 @@
-//Owner: Jon
-// Single entry point every component calls to get dashboard data.
+// Owner: Jon
+// Call to obtain all symptomLogs for all patients
 
 import { db } from "./firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { getDocs, collectionGroup } from "firebase/firestore";
 
 // Converts createdAt into a plain JS Date whether it arrives as today's
 // ISO string or (once Firestore is wired) a Timestamp object with .toDate().
@@ -16,7 +16,8 @@ function normalizeEntry(entry) {
 }
 
 export async function getClinicianEntries() {
-  const snapshot = await getDocs(collection(db, "symptomLogs"));
+  const logsGroupQuery = collectionGroup(db, "symptomLogs");
+  const snapshot = await getDocs(logsGroupQuery);
 
   return snapshot.docs.map((docSnapshot) => {
     const entry = docSnapshot.data();
