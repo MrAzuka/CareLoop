@@ -26,7 +26,9 @@ function getSeverityTrend(entries) {
     return {
       direction: "none",
       text: "Log more entries to see trends",
-      colorClass: "text-teal-700",
+      bannerClass: "bg-slate-100",
+      countClass: "text-slate-800",
+      colorClass: "text-slate-600",
     };
   }
 
@@ -42,6 +44,8 @@ function getSeverityTrend(entries) {
     return {
       direction: "down",
       text: "Severity trending down this week",
+      bannerClass: "bg-teal-50",
+      countClass: "text-teal-900",
       colorClass: "text-emerald-700",
     };
   }
@@ -49,13 +53,17 @@ function getSeverityTrend(entries) {
     return {
       direction: "up",
       text: "Severity trending up this week",
+      bannerClass: "bg-red-50",
+      countClass: "text-red-900",
       colorClass: "text-red-700",
     };
   }
   return {
     direction: "steady",
     text: "Severity steady this week",
-    colorClass: "text-teal-700",
+    bannerClass: "bg-slate-100",
+    countClass: "text-slate-800",
+    colorClass: "text-slate-700",
   };
 }
 
@@ -123,8 +131,10 @@ async function PatientHistoryContent({ searchParams }) {
         </h1>
 
         {/* Summary & Trend Banner */}
-        <div className="mt-4 mb-6 rounded-xl bg-teal-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-          <p className="text-teal-900">
+        <div
+          className={`mt-4 mb-6 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm ${trend.bannerClass}`}
+        >
+          <p className={trend.countClass}>
             <span className="font-bold">{entries.length}</span>{" "}
             {entries.length === 1 ? "entry" : "entries"} logged
           </p>
