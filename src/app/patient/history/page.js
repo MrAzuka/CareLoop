@@ -1,9 +1,169 @@
 // Owner: Wallace
-export default function PatientHistoryPage() {
+import { Suspense } from "react";
+import PatientHeader from "@/components/patient/PatientHeader";
+import TimelineList from "@/components/patient/TimelineList";
+import { getPatientEntries } from "@/lib/getPatientEntries";
+
+// Temporary default until AuthContext provides the logged-in patient's ID.
+// Can also be overridden with ?patientId=patient_002 in the URL.
+const DEFAULT_PATIENT_ID = "patient_001";
+
+function normalizeEntries(rawEntries) {
+  // Convert Firestore Timestamps to ISO strings so they can be passed
+  // cleanly to Client Components, and sort newest-first.
+  return rawEntries
+    .map((entry) => ({
+      ...entry,
+      createdAt: entry.createdAt?.toDate
+        ? entry.createdAt.toDate().toISOString()
+        : entry.createdAt || null,
+    }))
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+}
+
+function getSeverityTrend(entries) {
+  if (entries.length < 2) {
+    return {
+      direction: "none",
+      text: "Log more entries to see trends",
+      colorClass: "text-teal-700",
+    };
+  }
+
+  // Entries are newest-first: compare the more recent half to the older half.
+  const mid = Math.floor(entries.length / 2);
+  const recentAvg =
+    entries.slice(0, mid).reduce((sum, e) => sum + e.severity, 0) / mid;
+  const olderAvg =
+    entries.slice(mid).reduce((sum, e) => sum + e.severity, 0) /
+    (entries.length - mid);
+
+  if (recentAvg <= olderAvg - 0.5) {
+    return {
+      direction: "down",
+      text: "Severity trending down this week",
+      colorClass: "text-emerald-700",
+    };
+  }
+  if (recentAvg >= olderAvg + 0.5) {
+    return {
+      direction: "up",
+      text: "Severity trending up this week",
+      colorClass: "text-red-700",
+    };
+  }
+  return {
+    direction: "steady",
+    text: "Severity steady this week",
+    colorClass: "text-teal-700",
+  };
+}
+
+function TrendChevron({ direction }) {
+  if (direction === "down") {
+    return (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 7.5l5 5 5-5" />
+      </svg>
+    );
+  }
+  if (direction === "up") {
+    return (
+      <svg
+        className="w-4 h-4 shrink-0"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12.5l5-5 5 5" />
+      </svg>
+    );
+  }
+  return null;
+}
+
+async function PatientHistoryContent({ searchParams }) {
+  const params = await searchParams;
+  const patientId = params?.patientId || DEFAULT_PATIENT_ID;
+
+  let entries = [];
+  let errorMessage = null;
+
+  try {
+    const rawEntries = await getPatientEntries(patientId);
+    entries = normalizeEntries(rawEntries);
+  } catch (error) {
+    console.error("Failed to load patient history:", error);
+    errorMessage = "Could not load your symptom history. Please try again.";
+  }
+
+  const patientName = entries[0]?.patientName || null;
+  const trend = getSeverityTrend(entries);
+
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">History</h1>
-      <p className="mt-2 text-sm text-gray-500">TODO (Wallace)</p>
-    </main>
+    <div className="min-h-screen bg-gray-50">
+      <PatientHeader patientName={patientName} />
+
+      <main className="max-w-2xl mx-auto px-6 py-8">
+        <h1 className="text-2xl font-bold text-gray-900">
+          Your Recovery Timeline
+        </h1>
+
+        {/* Summary & Trend Banner */}
+        <div className="mt-4 mb-6 rounded-xl bg-teal-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <p className="text-teal-900">
+            <span className="font-bold">{entries.length}</span>{" "}
+            {entries.length === 1 ? "entry" : "entries"} logged
+          </p>
+          <p className={`inline-flex items-center gap-1.5 font-bold ${trend.colorClass}`}>
+            <TrendChevron direction={trend.direction} />
+            <span>{trend.text}</span>
+          </p>
+        </div>
+
+        {errorMessage ? (
+          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {errorMessage}
+          </p>
+        ) : (
+          <TimelineList entries={entries} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default function PatientHistoryPage({ searchParams }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50">
+          <PatientHeader />
+          <main className="max-w-2xl mx-auto px-6 py-8">
+            <h1 className="text-2xl font-bold text-gray-900">
+              Your Recovery Timeline
+            </h1>
+            <p className="mt-4 text-sm text-gray-500">
+              Loading your symptom history...
+            </p>
+          </main>
+        </div>
+      }
+    >
+      <PatientHistoryContent searchParams={searchParams} />
+    </Suspense>
   );
 }
