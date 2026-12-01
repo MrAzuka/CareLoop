@@ -3,13 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
-
-// Where each role lands after signing up
-const HOME_BY_ROLE = {
-  patient: "/patient/log",
-  clinician: "/clinician/dashboard",
-};
+import { useAuth, HOME_BY_ROLE } from "@/context/AuthContext";
 
 // Turn Firebase error codes into messages a user understands
 function friendlyError(code) {
@@ -82,8 +76,8 @@ export default function SignupPage() {
                 <label
                   key={option}
                   className={`cursor-pointer rounded-md border px-3 py-2 text-center text-sm capitalize ${role === option
-                      ? "border-blue-600 bg-blue-50 text-blue-700 font-medium"
-                      : "border-gray-300 text-gray-700"
+                    ? "border-blue-600 bg-blue-50 text-blue-700 font-medium"
+                    : "border-gray-300 text-gray-700"
                     }`}
                 >
                   <input

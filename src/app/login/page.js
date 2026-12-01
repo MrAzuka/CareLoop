@@ -3,13 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
-
-// Where each role lands after logging in
-const HOME_BY_ROLE = {
-  patient: "/patient/log",
-  clinician: "/clinician/dashboard",
-};
+import { useAuth, HOME_BY_ROLE } from "@/context/AuthContext";
 
 // Turn Firebase error codes into messages a user understands
 function friendlyError(code) {
