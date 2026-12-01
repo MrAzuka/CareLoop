@@ -63,6 +63,8 @@ export function AuthProvider({ children }) {
     user,
     profile,
     role: profile?.role ?? null,
+    //   Using firebase id for patientId is a bit of a hack, but it works for now. We can change it later if we want to support multiple patients per clinician.
+    patientId: profile?.role === "patient" ? (user?.uid ?? null) : null,
     loading,
     login,
     signup,
