@@ -1,5 +1,6 @@
 // Owner: Wallace
 import { Suspense } from "react";
+import { connection } from "next/server";
 import PatientHeader from "@/components/patient/PatientHeader";
 import TimelineList from "@/components/patient/TimelineList";
 import { getPatientEntries } from "@/lib/getPatientEntries";
@@ -104,6 +105,7 @@ function TrendChevron({ direction }) {
 }
 
 async function PatientHistoryContent({ searchParams }) {
+  await connection();
   const params = await searchParams;
   const patientId = params?.patientId || DEFAULT_PATIENT_ID;
 
