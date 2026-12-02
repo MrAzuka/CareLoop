@@ -2,8 +2,9 @@
 // Single Firebase instance shared by the whole app.
 // Values come from .env.local (see .env.example).
 
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 
 // Add SDKs for adding further Firebase products:
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -17,8 +18,11 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// Reuse the app if it already exists (stops "duplicate app" errors on hot reload)
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 // Initialize Firestore database
 export const db = getFirestore(app);
+
+// Firebase Authentication
+export const auth = getAuth(app);
