@@ -1,17 +1,15 @@
+"use client";
 // Owner: Wallace
-import { Suspense } from "react";
-import { connection } from "next/server";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import PatientHeader from "@/components/patient/PatientHeader";
 import TimelineList from "@/components/patient/TimelineList";
+import { useAuth, HOME_BY_ROLE } from "@/context/AuthContext";
 import { getPatientEntries } from "@/lib/getPatientEntries";
 
-// Temporary default until AuthContext provides the logged-in patient's ID.
-// Can also be overridden with ?patientId=patient_002 in the URL.
-const DEFAULT_PATIENT_ID = "patient_001";
-
 function normalizeEntries(rawEntries) {
-  // Convert Firestore Timestamps to ISO strings so they can be passed
-  // cleanly to Client Components, and sort newest-first.
+  // Convert Firestore Timestamps to ISO strings and sort newest-first.
   return rawEntries
     .map((entry) => ({
       ...entry,
@@ -104,23 +102,64 @@ function TrendChevron({ direction }) {
   return null;
 }
 
-async function PatientHistoryContent({ searchParams }) {
-  await connection();
-  const params = await searchParams;
-  const patientId = params?.patientId || DEFAULT_PATIENT_ID;
+export default function PatientHistoryPage() {
+  const router = useRouter();
+  const { user, profile, role, patientId, loading: authLoading } = useAuth();
 
-  let entries = [];
-  let errorMessage = null;
+  const [entries, setEntries] = useState([]);
+  const [fetching, setFetching] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
 
-  try {
-    const rawEntries = await getPatientEntries(patientId);
-    entries = normalizeEntries(rawEntries);
-  } catch (error) {
-    console.error("Failed to load patient history:", error);
-    errorMessage = "Could not load your symptom history. Please try again.";
-  }
+  // Redirect unauthenticated users to /login and non-patients to their home page.
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace("/login");
+    } else if (role && role !== "patient") {
+      router.replace(HOME_BY_ROLE[role] || "/login");
+    }
+  }, [authLoading, user, role, router]);
 
-  const patientName = entries[0]?.patientName || null;
+  // Fetch only the logged-in patient's entries from Firestore.
+  useEffect(() => {
+    if (authLoading) return;
+    if (!patientId) {
+      setFetching(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadEntries() {
+      setFetching(true);
+      setErrorMessage(null);
+      try {
+        const rawEntries = await getPatientEntries(patientId);
+        if (!cancelled) {
+          setEntries(normalizeEntries(rawEntries));
+        }
+      } catch (error) {
+        console.error("Failed to load patient history:", error);
+        if (!cancelled) {
+          setErrorMessage(
+            "Could not load your symptom history. Please try again."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setFetching(false);
+        }
+      }
+    }
+
+    loadEntries();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, patientId]);
+
+  const patientName = profile?.name || entries[0]?.patientName || null;
   const trend = getSeverityTrend(entries);
 
   return (
@@ -132,50 +171,38 @@ async function PatientHistoryContent({ searchParams }) {
           Your Recovery Timeline
         </h1>
 
-        {/* Summary & Trend Banner */}
-        <div
-          className={`mt-4 mb-6 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm ${trend.bannerClass}`}
-        >
-          <p className={trend.countClass}>
-            <span className="font-bold">{entries.length}</span>{" "}
-            {entries.length === 1 ? "entry" : "entries"} logged
-          </p>
-          <p className={`inline-flex items-center gap-1.5 font-bold ${trend.colorClass}`}>
-            <TrendChevron direction={trend.direction} />
-            <span>{trend.text}</span>
-          </p>
-        </div>
-
-        {errorMessage ? (
-          <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {errorMessage}
+        {authLoading || fetching ? (
+          <p className="mt-4 text-sm text-gray-500">
+            Loading your symptom history...
           </p>
         ) : (
-          <TimelineList entries={entries} />
+          <>
+            {/* Summary & Trend Banner */}
+            <div
+              className={`mt-4 mb-6 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm ${trend.bannerClass}`}
+            >
+              <p className={trend.countClass}>
+                <span className="font-bold">{entries.length}</span>{" "}
+                {entries.length === 1 ? "entry" : "entries"} logged
+              </p>
+              <p
+                className={`inline-flex items-center gap-1.5 font-bold ${trend.colorClass}`}
+              >
+                <TrendChevron direction={trend.direction} />
+                <span>{trend.text}</span>
+              </p>
+            </div>
+
+            {errorMessage ? (
+              <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {errorMessage}
+              </p>
+            ) : (
+              <TimelineList entries={entries} />
+            )}
+          </>
         )}
       </main>
     </div>
-  );
-}
-
-export default function PatientHistoryPage({ searchParams }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gray-50">
-          <PatientHeader />
-          <main className="max-w-2xl mx-auto px-6 py-8">
-            <h1 className="text-2xl font-bold text-gray-900">
-              Your Recovery Timeline
-            </h1>
-            <p className="mt-4 text-sm text-gray-500">
-              Loading your symptom history...
-            </p>
-          </main>
-        </div>
-      }
-    >
-      <PatientHistoryContent searchParams={searchParams} />
-    </Suspense>
   );
 }
