@@ -1,3 +1,4 @@
+"use client";
 // Owner: David
 
 import { useEffect, useState } from "react";
