@@ -25,8 +25,15 @@ export function AuthProvider({ children }) {
       setUser(firebaseUser);
       if (firebaseUser) {
         try {
-          const snap = await getDoc(doc(db, "users", firebaseUser.uid));
-          setProfile(snap.exists() ? snap.data() : null);
+          const patientSnap = await getDoc(
+            doc(db, "patients", firebaseUser.uid),
+          );
+          if (patientSnap.exists()) {
+            setProfile(patientSnap.data());
+          } else {
+            const userSnap = await getDoc(doc(db, "users", firebaseUser.uid));
+            setProfile(userSnap.exists() ? userSnap.data() : null);
+          }
         } catch (err) {
           console.error("Could not load user profile:", err);
           setProfile(null);
@@ -47,7 +54,8 @@ export function AuthProvider({ children }) {
   async function signup({ name, email, password, role }) {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const newProfile = { name, email, role };
-    await setDoc(doc(db, "users", cred.user.uid), {
+    const collectionName = role === "patient" ? "patients" : "users";
+    await setDoc(doc(db, collectionName, cred.user.uid), {
       ...newProfile,
       createdAt: serverTimestamp(),
     });
