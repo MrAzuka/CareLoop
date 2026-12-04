@@ -1,8 +1,24 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { getPatientName } from "@/lib/getPatientName";
+import { useState, useEffect } from "react";
 
-export default function PatientHeader({ patientName }) {
+export default function PatientHeader() {
+  const { user } = useAuth();
+  const [patientName, setPatientName] = useState("");
+
+  useEffect(() => {
+    async function loadName() {
+      if (!user?.uid) return;
+      const name = await getPatientName(user.uid);
+      setPatientName(name ?? "");
+    }
+    loadName();
+  }, [user?.uid]);
+
   const pathname = usePathname();
   const firstName = patientName ? patientName.split(" ")[0] : null;
   const initial = firstName ? firstName[0].toUpperCase() : "P";
