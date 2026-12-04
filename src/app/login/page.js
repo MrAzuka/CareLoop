@@ -41,6 +41,10 @@ export default function LoginPage() {
     }
   }, [loading, user, role, router]);
 
+  useEffect(() => {
+    setSubmitting(false);
+  }, []);
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
