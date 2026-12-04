@@ -12,9 +12,12 @@ export default function AccountMenu({ displayName = "" }) {
   const [logoutError, setLogoutError] = useState("");
   const menuRef = useRef(null);
 
-  const nameParts = displayName.trim().split(" ");
+  const nameParts = displayName.trim().split(/\s+/).filter(Boolean);
   const firstInitial = nameParts[0]?.[0]?.toUpperCase() ?? "";
-  const lastInitial = nameParts[1]?.[0]?.toUpperCase() ?? "";
+  const lastInitial =
+    nameParts.length > 1
+      ? nameParts[nameParts.length - 1][0].toUpperCase()
+      : "";
 
   useEffect(() => {
     if (!menuOpen) return;

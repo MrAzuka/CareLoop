@@ -1,5 +1,5 @@
 // Owner: Jon
-// Call to obtain the name of the signed in user
+// Call to obtain the name of the signed in patient user
 
 import { db } from "./firebase";
 import { doc, getDoc } from "firebase/firestore";

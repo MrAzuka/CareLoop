@@ -1,4 +1,5 @@
 import DashboardClient from "./DashboardClient";
+import ClinicianDashboardHeader from "@/components/clinician/ClinicianDashboardHeader";
 // the client component that owns the filtering state
 
 // updated
@@ -13,7 +14,7 @@ export default async function ClinicianDashboardPage() {
 
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-semibold mb-6">Clinician dashboard</h1>
+      <ClinicianDashboardHeader />
 
       <DashboardClient entries={entries} />
       {/* hands the fetched data down; DashboardClient takes over from here —
