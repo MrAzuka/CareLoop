@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { postReviewedToggle } from "@/lib/postReviewedToggle";
 import PatientSidebar from "@/components/clinician/PatientSidebar";
 import PatientEntryList from "@/components/clinician/PatientEntryList";
 import FilterChips from "./FilterChips";
@@ -8,8 +10,11 @@ import FilterChips from "./FilterChips";
 const SEVERITY_THRESHOLD = 7;
 
 export default function DashboardClient({ entries }) {
+  const { user } = useAuth();
   const [selectedPatientId, setSelectedPatientId] = useState(null);
   const [selectedView, setSelectedView] = useState("all");
+  const [pendingEntryIds, setPendingEntryIds] = useState(() => new Set());
+  const [reviewError, setReviewError] = useState("");
 
   const [reviewedMap, setReviewedMap] = useState(() =>
     Object.fromEntries(entries.map((e) => [e.id, e.reviewed]))
@@ -19,8 +24,35 @@ export default function DashboardClient({ entries }) {
     setSelectedPatientId((prev) => (prev === patientId ? null : patientId));
   }
 
-  function handleToggleReviewed(entryId) {
-    setReviewedMap((prev) => ({ ...prev, [entryId]: !prev[entryId] }));
+  async function handleToggleReviewed(entry) {
+    if (!user?.uid) {
+      setReviewError("You must be signed in to update a review.");
+      return;
+    }
+
+    const currentReviewed = reviewedMap[entry.id] ?? entry.reviewed;
+    const reviewed = !currentReviewed;
+    setReviewError("");
+    setPendingEntryIds((prev) => new Set(prev).add(entry.id));
+    setReviewedMap((prev) => ({ ...prev, [entry.id]: reviewed }));
+
+    try {
+      await postReviewedToggle({
+        patientId: entry.patientId,
+        logId: entry.id,
+        reviewed,
+        clinicianId: user.uid,
+      });
+    } catch {
+      setReviewedMap((prev) => ({ ...prev, [entry.id]: currentReviewed }));
+      setReviewError("Unable to update review status. Please try again.");
+    } finally {
+      setPendingEntryIds((prev) => {
+        const next = new Set(prev);
+        next.delete(entry.id);
+        return next;
+      });
+    }
   }
 
   const entriesWithCurrentStatus = entries.map((e) => ({
@@ -61,6 +93,11 @@ export default function DashboardClient({ entries }) {
 
   return (
     <div>
+      {reviewError && (
+        <p role="alert" className="mb-4 text-sm text-red-600">
+          {reviewError}
+        </p>
+      )}
       <FilterChips selectedView={selectedView} onSelectView={setSelectedView} />
 
       <div className="flex gap-8">
@@ -73,6 +110,7 @@ export default function DashboardClient({ entries }) {
           <PatientEntryList
             entries={filteredEntries}
             onToggleReviewed={handleToggleReviewed}
+            pendingEntryIds={pendingEntryIds}
           />
         </div>
       </div>

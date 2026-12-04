@@ -27,7 +27,11 @@ function formatTimestamp(isoString) {
   return `${dateLabel}, ${time}`;
 }
 
-export default function PatientEntryList({ entries, onToggleReviewed }) {
+export default function PatientEntryList({
+  entries,
+  onToggleReviewed,
+  pendingEntryIds,
+}) {
   if (!entries || entries.length === 0) {
     return <p className="text-sm text-gray-500">No symptom logs yet.</p>;
   }
@@ -68,7 +72,8 @@ export default function PatientEntryList({ entries, onToggleReviewed }) {
               <SeverityBadge severity={entry.severity} />
               <ReviewButton
                 reviewed={entry.reviewed}
-                onToggle={() => onToggleReviewed(entry.id)}
+                disabled={pendingEntryIds.has(entry.id)}
+                onToggle={() => onToggleReviewed(entry)}
               />
             </div>
           </li>
