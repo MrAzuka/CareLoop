@@ -1,5 +1,5 @@
 // Owner: Cody
-import PatientLogForm from "./PaitentLogForm"
+import PatientLogForm from "./PatientLogForm"
 
 export const instant = false;
 
