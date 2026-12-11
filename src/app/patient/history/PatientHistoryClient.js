@@ -130,7 +130,7 @@ export default function PatientHistoryClient() {
         console.error("Failed to load patient history:", error);
         if (!cancelled) {
           setErrorMessage(
-            "Could not load your symptom history. Please try again."
+            "Could not load your symptom history. Please try again.",
           );
         }
       } finally {
@@ -152,7 +152,7 @@ export default function PatientHistoryClient() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PatientHeader patientName={patientName} />
+      <PatientHeader />
 
       <main className="max-w-2xl mx-auto px-6 py-8">
         <h1 className="text-2xl font-bold text-gray-900">

@@ -1,11 +1,27 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { getPatientName } from "@/lib/getPatientName";
+import { useState, useEffect } from "react";
+import AccountMenu from "@/components/auth/AccountMenu";
 
-export default function PatientHeader({ patientName }) {
+export default function PatientHeader() {
+  const { user } = useAuth();
+  const [patientName, setPatientName] = useState("");
+
+  useEffect(() => {
+    async function loadName() {
+      if (!user?.uid) return;
+      const name = await getPatientName(user.uid);
+      setPatientName(name ?? "");
+    }
+    loadName();
+  }, [user?.uid]);
+
   const pathname = usePathname();
-  const firstName = patientName ? patientName.split(" ")[0] : null;
-  const initial = firstName ? firstName[0].toUpperCase() : "P";
+  const nameSplit = patientName ? patientName.split(" ") : null;
 
   const getLinkClass = (href) => {
     const isActive = pathname?.startsWith(href);
@@ -28,11 +44,9 @@ export default function PatientHeader({ patientName }) {
           </div>
           <div className="flex items-center gap-2.5">
             <p className="text-sm text-slate-500">
-              {firstName ? `Hi ${firstName}` : "Hi, patient placeholder"}
+              {nameSplit ? `Hi ${nameSplit[0]}` : "Hi, Patient"}
             </p>
-            <span className="w-8 h-8 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center text-xs font-bold">
-              {initial}
-            </span>
+            <AccountMenu displayName={patientName} />
           </div>
         </div>
         <div className="flex items-center border-t border-slate-100">

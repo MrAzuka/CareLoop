@@ -41,6 +41,10 @@ export default function LoginPage() {
     }
   }, [loading, user, role, router]);
 
+  useEffect(() => {
+    setSubmitting(false);
+  }, []);
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -54,8 +58,6 @@ export default function LoginPage() {
     }
   }
 
-  // Logged in, but no profile/role saved in Firestore
-  const missingProfile = !loading && user && !role;
 
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-gray-50">
@@ -97,12 +99,6 @@ export default function LoginPage() {
           {error && (
             <p role="alert" className="text-sm text-red-600">
               {error}
-            </p>
-          )}
-
-          {missingProfile && (
-            <p role="alert" className="text-sm text-amber-700">
-              Your account has no role set up. Please contact the team.
             </p>
           )}
 

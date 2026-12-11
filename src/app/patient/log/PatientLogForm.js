@@ -11,7 +11,7 @@ export default function PatientLogForm() {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <PatientHeader patientName={patientName} />
+      <PatientHeader />
 
       <div className="max-w-2xl mx-auto px-6 py-8">
         <h1 className="text-2xl font-bold text-gray-900">
